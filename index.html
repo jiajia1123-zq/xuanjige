@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玄机阁 · 八字梅花小六壬</title>
+<style>
+:root{--ink:#141a24;--ink2:#1c2432;--gold:#d8b878;--gold2:#f0d9a8;--paper:#f5efe2;--txt:#e8e0d0;--mut:#9aa3b0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 80% at 50% -10%,#233046,#141a24 60%),var(--ink);color:var(--txt);font:15px/1.9 "Songti SC","Noto Serif CJK SC",serif}
+header{padding:34px 20px 10px;text-align:center}
+header h1{margin:0;font-size:34px;letter-spacing:.3em;color:var(--gold2);text-shadow:0 2px 20px #d8b87833}
+header p{margin:6px 0 0;color:var(--mut);font-size:12px;letter-spacing:.25em}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.tab{border:1px solid #d8b87855;background:#ffffff08;color:var(--gold2);border-radius:22px;padding:8px 20px;cursor:pointer;font-size:14px;letter-spacing:.12em}
+.tab.on{background:linear-gradient(120deg,#d8b878,#b98d4f);color:#241a0c;border-color:transparent}
+.tab[disabled]{opacity:.4;cursor:not-allowed}
+main{max-width:980px;margin:0 auto;padding:10px 18px 80px}
+.pane{display:none}.pane.on{display:block}
+form{background:#ffffff0a;border:1px solid #d8b87833;border-radius:16px;padding:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:5px}
+input,select{background:#0e141d;border:1px solid #d8b87844;color:var(--txt);border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit}
+button.go{background:linear-gradient(120deg,#d8b878,#b98d4f);border:0;color:#241a0c;border-radius:22px;padding:10px 26px;font-size:14px;letter-spacing:.15em;cursor:pointer}
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.pz{background:linear-gradient(160deg,#ffffff10,#ffffff05);border:1px solid #d8b87833;border-radius:14px;padding:14px 8px;text-align:center}
+.pz-l{font-size:11px;color:var(--mut);letter-spacing:.3em}
+.pz-g{font-size:12px;color:var(--gold);margin:4px 0}
+.pz-gz{font-size:30px;color:var(--gold2)} .pz-gz b{font-weight:400;margin-left:4px}
+.pz-cang{font-size:11px;color:var(--mut);margin-top:6px}
+.pz-ny,.pz-cs{font-size:11px;color:#b8a98a;margin-top:3px}
+.meta,.pan,.sha{background:#ffffff08;border:1px solid #d8b87826;border-radius:12px;padding:10px 14px;margin:10px 0;font-size:13px;color:var(--mut)}
+.pan span{margin-right:18px}.pan b{color:var(--gold2)}.pan .xi{color:#9fd0a0}.pan .ji{color:#d09a9a}
+.dy-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.dy-row span{border:1px solid #d8b87833;border-radius:10px;padding:6px 10px;text-align:center}
+.dy-row b{display:block;color:var(--gold2);font-size:16px}.dy-row i{font-style:normal;font-size:10px;color:var(--mut)}
+.duan{background:#ffffff08;border:1px solid #d8b87826;border-radius:14px;padding:16px 20px;margin:14px 0}
+.duan h3{margin:0 0 8px;color:var(--gold2);letter-spacing:.2em;font-size:17px}
+.duan h4{margin:14px 0 4px;color:var(--gold);font-size:14px;letter-spacing:.15em}
+.duan ul{margin:4px 0;padding-left:18px}.duan li{margin:3px 0}
+.mh-gua{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.mh-gua div{background:#ffffff0a;border:1px solid #d8b87833;border-radius:14px;padding:14px;text-align:center}
+.mh-gua i{font-style:normal;font-size:11px;color:var(--mut);letter-spacing:.3em}
+.mh-gua b{display:block;font-size:22px;color:var(--gold2);margin:6px 0}
+.mh-gua small{color:var(--mut);font-size:11px}
+.q{color:var(--gold);font-size:13px}
+.ly-toss{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.ly-row{background:#ffffff0a;border:1px solid #d8b87833;border-radius:10px;padding:6px 12px;font-size:13px}.ly-row b{color:var(--gold2);margin:0 8px}.ly-row i{font-style:normal;color:var(--mut)}
+.ly-tab{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}.ly-tab th,.ly-tab td{border:1px solid #d8b87826;padding:6px 8px;text-align:center}.ly-tab th{color:var(--gold);background:#ffffff08}.ly-tab tr.dong td{background:#d8b87814;color:var(--gold2)}
+.note{color:var(--mut);font-size:12px;text-align:center;margin:30px 0 0}
+.duan p{margin:6px 0}
+.duan.sum{border-color:#d8b87855;background:linear-gradient(140deg,#d8b87814,#ffffff06)}
+.verdict h3{font-size:20px}
+.tech{margin:12px 0;border:1px solid #d8b87826;border-radius:12px;padding:8px 14px;background:#ffffff06}
+.tech summary{cursor:pointer;color:var(--gold);font-size:13px}
+label select{min-width:96px}
+@media(max-width:640px){.pillars{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>玄 机 阁</h1><p>八字 · 梅花 · 小六壬 ｜ 六爻 易签 称骨 紫微 待续</p></header>
+<nav>
+<button class="tab on" data-p="bazi">八字命盘</button>
+<button class="tab" data-p="mh">梅花易数</button>
+<button class="tab" data-p="xlr">小六壬</button>
+<button class="tab" data-p="ly">六爻纳甲</button>
+<button class="tab" data-p="zj">择吉择日</button>
+<button class="tab" disabled>称骨 · v2</button>
+<button class="tab" disabled>紫微斗数 · v3</button>
+<button class="tab" disabled>奇门遁甲 · v3</button>
+</nav>
+<main>
+<section id="pane-bazi" class="pane on">
+<form id="bazi-form">
+<label>出生日期<input id="by" type="number" min="1900" max="2100"><span style="display:none"></span></label>
+<label>年/月/日<input id="bm" type="number" min="1" max="12" style="width:64px"><input id="bd" type="number" min="1" max="31" style="width:64px"></label>
+<label>时辰(北京时)<input id="bt" type="time" value="12:00"></label>
+<label>性别<select id="bg"><option>男</option><option>女</option></select></label>
+<label>省份<select id="bp"></select></label><label>城市<select id="bc2"></select></label>
+<span id="blon-row" style="display:none"><label>经度<input id="blon" type="number" step="0.01" value="116.4"></label></span>
+<button class="go">起 盘</button>
+</form>
+<div id="bazi-out"></div>
+</section>
+<section id="pane-mh" class="pane">
+<form id="mh-form">
+<label>起卦方式<select id="mh-mode"><option value="time">时间起卦</option><option value="num">数字起卦</option></select></label>
+<span id="mh-times"><label>日期<input id="my" type="number"><input id="mm" type="number" style="width:56px"><input id="md" type="number" style="width:56px"></label><label>时<input id="mht" type="time" value="12:00"></label></span>
+<span id="mh-nums" style="display:none"><label>上数<input id="mn1" type="number" value="5" style="width:70px"></label><label>下数<input id="mn2" type="number" value="3" style="width:70px"></label></span>
+<label>所问之事(可空)<input id="mq" placeholder="如：此事可成否" style="width:220px"></label>
+<button class="go">起 卦</button>
+</form>
+<div id="mh-out"></div>
+</section>
+<section id="pane-xlr" class="pane">
+<form onsubmit="return false"><button id="xlr-btn" class="go">以此刻起课</button></form>
+<div id="xlr-out"></div>
+</section>
+<section id="pane-ly" class="pane">
+<form onsubmit="return false"><button id="ly-toss-btn" class="go">掷 六 爻</button>
+<label>所问<select id="ly-cat"><option>自身</option><option>求财</option><option>事业</option><option>文书</option><option>子女</option><option>对方</option></select></label>
+<button id="ly-go" class="go" disabled>装 卦 断 事</button></form>
+<div id="ly-toss" class="ly-toss"></div>
+<div id="ly-out"></div>
+</section><section id="pane-zj" class="pane">
+<form onsubmit="return false"><label>择日<input id="zj-date" type="date" value="2026-12-11"></label><button id="zj-btn" class="go">查 历</button></form>
+<div id="zj-out"></div>
+</section>
+<p class="note">本阁所断仅供文化研究与娱乐参考；病问医、讼问法、财问审慎，勿以卦代决。</p>
+</main>
+<script src="js/cities.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/shensha.js"></script>
+<script src="js/meihua.js"></script>
+<script src="js/liuyao.js"></script>
+<script src="js/zeji.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
