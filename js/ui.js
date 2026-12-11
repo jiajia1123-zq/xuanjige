@@ -33,7 +33,8 @@ function renderBazi(){
   h+='<div class="duan"><h4>刑冲合害</h4><ul>'+ (relations(b).length? relations(b).map(x=>'<li>'+x+'</li>').join('') : '<li>四支无冲无合：气专而静，人事平稳。</li>') +'</ul>';
   h+='<h4>流年（近十年）</h4><ul>'+liunian(b,10).map(x=>'<li>'+x.y+' '+x.gz+' · '+x.god+(x.rel? ' —— '+x.rel:'')+'</li>').join('')+'</ul></div>';
   h+='<div class="dy"><h4>大运（'+(dy.fwd?'顺行':'逆行')+' · '+dy.startAge+' 岁 '+dy.startMonths+' 个月起运）</h4><div class="dy-row">'+dy.list.map(x=>'<span><b>'+x.gz+'</b><i>'+x.age+'岁·'+x.start+'</i></span>').join('')+'</div></div>';
-  $('#bazi-out').innerHTML=h;
+  h+='<div id="topic-chips" class="chips"></div><div id="topic-slip"></div>';
+  $('#bazi-out').innerHTML=h; window.LASTB={b:b,gender:gender,du:du}; renderChips();
 }
 function mhScore(r){ let s={'用生体':2,'比和':2,'体克用':1,'体生用':-1,'用克体':-2}[r.rel];
   if(SHENG[r.bianWX]===r.tiWX) s+=1; else if(KE[r.bianWX]===r.tiWX) s-=2; else if(r.bianWX===r.tiWX) s+=0;
@@ -121,7 +122,7 @@ document.addEventListener('DOMContentLoaded',function(){
   function fillCities(){ const pn=psel.value; csel.innerHTML=''; PROVINCES[pn].forEach(c=>{ const o=el('option'); o.value=c[0]; o.textContent=c[0]; if(c[1]!=null) o.dataset.lon=c[1]; csel.appendChild(o); });
     $('#blon-row').style.display = PROVINCES[pn][0][1]==null? '':'none'; }
   psel.onchange=fillCities; fillCities();
-  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on')); t.classList.add('on'); $('#pane-'+t.dataset.p).classList.add('on'); });
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{ if(t.dataset.locked) return; document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); document.querySelectorAll('.pane').forEach(x=>x.classList.remove('on')); t.classList.add('on'); $('#pane-'+t.dataset.p).classList.add('on'); });
   $('#bazi-form').onsubmit=e=>{ e.preventDefault(); renderBazi(); };
   $('#mh-form').onsubmit=e=>{ e.preventDefault(); renderMeihua(); };
   $('#mh-mode').onchange=e=>{ $('#mh-nums').style.display = e.target.value==='num'? '':'none'; $('#mh-times').style.display = e.target.value==='time'? '':'none'; };
@@ -133,3 +134,29 @@ document.addEventListener('DOMContentLoaded',function(){
   $('#by').value=1995; $('#bm').value=8; $('#bd').value=15;
   $('#my').value=now.getFullYear(); $('#mm').value=now.getMonth()+1; $('#md').value=now.getDate();
 });
+
+/* v4 主题签 / 称骨 / 闭馆说明 */
+window.LASTB=null;
+function renderChips(){ const ts=[['total','总纲'],['career','事业'],['love','婚姻感情'],['wealth','财运'],['health','健康'],['y1','今年'],['y3','近三年'],['y5','近五年'],['y10','近十年']];
+  $('#topic-chips').innerHTML=ts.map(t=>'<button data-t="'+t[0]+'">'+t[1]+'</button>').join(''); }
+function renderTopic(t){ if(!window.LASTB) return; const {b,gender,du}=window.LASTB; const r=topicReading(b,gender,t,du);
+  const seal=b.dGZ[0];
+  $('#topic-slip').innerHTML='<div class="slip"><div class="slip-seal">'+seal+'</div><div class="slip-body"><h3>'+r.title+'</h3>'+r.paras.map(p=>'<p>'+p+'</p>').join('')+'</div></div>';
+  $('#topic-slip').scrollIntoView({behavior:'smooth',block:'nearest'}); }
+function renderChenggu(){ const y=+$('#cgy').value,m=+$('#cgm').value,d=+$('#cgd').value; const tv=$('#cgt').value||'12:00'; const h=+tv.split(':')[0]; const g=$('#cgg').value;
+  const r=chenggu(y,m,d,h,g);
+  const P=r.parts; const fmt=q=>cgName(q);
+  let htm='<div class="duan sum"><h3>骨重 '+r.name+'（'+r.total+' 钱）</h3>';
+  htm+='<p class="cg-parts">年 '+r.ygz+' '+fmt(P.y)+'　＋　农历'+r.lunar.m+'月 '+fmt(P.m)+'　＋　'+r.lunar.d+'日 '+fmt(P.d)+'　＋　'+ZHI[shichenIdx(h)]+'时 '+fmt(P.h)+'</p>';
+  const po=r.poems? (g==='男'? r.poems.male : r.poems.female) : null;
+  if(po&&po.poem&&po.poem.length){ htm+='<div class="poem">'+po.poem.map(l=>'<span>'+l+'</span>').join('')+'</div>'; }
+  if(po&&po.plain) htm+='<p class="plain">'+po.plain+'</p>';
+  const band= r.total<30? '骨重偏轻：早年剧本偏「hard 模式」，歌诀说话直，但「晚景」「时来」诸句是你的伏笔——这命格靠后半程翻盘。' : r.total<45? '骨重居中：一生起伏有度，成在勤与稳，歌诀里的提醒比祝福更值钱。' : '骨重偏重：先天牌面好，忌骄忌散——好命最怕糟蹋，守得住就是富贵双全。';
+  htm+='<p>'+band+'</p></div>';
+  $('#cg-out').innerHTML=htm; }
+document.addEventListener('click',function(e){
+  const c=e.target.closest&&e.target.closest('#topic-chips button'); if(c){ renderTopic(c.dataset.t); return; }
+  const lk=e.target.closest&&e.target.closest('[data-locked]'); if(lk){ const name=lk.dataset.locked;
+    const info={'紫微斗数':'以出生时刻安十二宫、布十四主星与四化，看一生宫位格局。本阁正在按《紫微斗数全书》口径闭关排盘，下期开放。','奇门遁甲':'时家转盘，九宫八门九星八神，专断方位与时机。典籍口径校勘中，下期开放。'}[name]||'研修中';
+    alert('「'+name+'」尚未开馆\n\n'+info+'\n\n当前可玩：八字 / 梅花 / 六爻 / 小六壬 / 择吉 / 称骨。'); } });
+document.addEventListener('DOMContentLoaded',function(){ $('#cg-form').onsubmit=e=>{e.preventDefault(); renderChenggu();}; });

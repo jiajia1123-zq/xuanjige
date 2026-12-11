@@ -46,6 +46,27 @@ button.go{background:linear-gradient(120deg,#d8b878,#b98d4f);border:0;color:#241
 .ly-toss{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.ly-row{background:#ffffff0a;border:1px solid #d8b87833;border-radius:10px;padding:6px 12px;font-size:13px}.ly-row b{color:var(--gold2);margin:0 8px}.ly-row i{font-style:normal;color:var(--mut)}
 .ly-tab{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}.ly-tab th,.ly-tab td{border:1px solid #d8b87826;padding:6px 8px;text-align:center}.ly-tab th{color:var(--gold);background:#ffffff08}.ly-tab tr.dong td{background:#d8b87814;color:var(--gold2)}
 .note{color:var(--mut);font-size:12px;text-align:center;margin:30px 0 0}
+
+
+.intro{color:var(--mut);font-size:13px;line-height:2;margin:10px 2px 14px;border-left:2px solid #d8b87844;padding-left:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.chips button{border:1px solid #d8b87855;background:#ffffff08;color:var(--gold2);border-radius:18px;padding:7px 16px;font-size:13px;letter-spacing:.1em;cursor:pointer}
+.chips button:hover{background:#d8b87822}
+.slip{position:relative;display:flex;gap:16px;background:linear-gradient(150deg,#f7efe0,#efe3cc);color:#4a3b2a;border-radius:6px;padding:22px 24px;margin:14px 0;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.slip h3{margin:0 0 8px;font-size:24px;letter-spacing:.2em;color:#7a4a22}
+.slip p{margin:7px 0;font-size:15px;line-height:2}
+.slip-seal{flex:0 0 54px;height:54px;display:grid;place-items:center;background:#b3392e;color:#fff3e0;font-size:30px;border-radius:6px;writing-mode:vertical-rl;letter-spacing:.1em;box-shadow:inset 0 0 0 2px #ffffff55;align-self:flex-start}
+.poem{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px 0;font:19px/2.2 "Kaiti SC","STKaiti",serif;color:#6b4a26;letter-spacing:.14em}
+.plain{background:#ffffff66;border-radius:10px;padding:10px 14px;font-size:14px;color:#5a4632}
+.cg-parts{font-size:13px;color:#7a6248;letter-spacing:.05em}
+.pz-gz{font-size:44px;letter-spacing:.06em}
+.duan h3{font-size:22px}
+.duan h4{font-size:15px;letter-spacing:.3em}
+.duan p{font-size:15px}
+.meta,.pan,.sha{font-size:12px;letter-spacing:.08em}
+.verdict h3{font-size:26px;letter-spacing:.12em}
+header h1{font-size:44px}
+
 .duan p{margin:6px 0}
 .duan.sum{border-color:#d8b87855;background:linear-gradient(140deg,#d8b87814,#ffffff06)}
 .verdict h3{font-size:20px}
@@ -63,12 +84,13 @@ label select{min-width:96px}
 <button class="tab" data-p="xlr">小六壬</button>
 <button class="tab" data-p="ly">六爻纳甲</button>
 <button class="tab" data-p="zj">择吉择日</button>
-<button class="tab" disabled>称骨 · v2</button>
-<button class="tab" disabled>紫微斗数 · v3</button>
-<button class="tab" disabled>奇门遁甲 · v3</button>
+<button class="tab" data-p="cg">称骨算命</button>
+<button class="tab" data-locked="紫微斗数">紫微斗数 · 闭馆</button>
+<button class="tab" data-locked="奇门遁甲">奇门遁甲 · 闭馆</button>
 </nav>
 <main>
 <section id="pane-bazi" class="pane on">
+<p class="intro">八字排盘是什么：把你出生的年、月、日、时翻译成四组干支（共八个字），再排出每十年一步的大运。能看什么：性格底色、身强身弱、适合的行业与方位、每步运的节奏、每个流年的顺磨。怎么看：先读「一句话总纲」，再点下面主题签（财运／婚姻／近三年…）逐条抽签式查看。</p>
 <form id="bazi-form">
 <label>出生日期<input id="by" type="number" min="1900" max="2100"><span style="display:none"></span></label>
 <label>年/月/日<input id="bm" type="number" min="1" max="12" style="width:64px"><input id="bd" type="number" min="1" max="31" style="width:64px"></label>
@@ -81,6 +103,7 @@ label select{min-width:96px}
 <div id="bazi-out"></div>
 </section>
 <section id="pane-mh" class="pane">
+<p class="intro">梅花易数干什么用：面对一件具体的事想问「该不该做、能不能成」。心里默念其事，用时间或数字起卦；卦用「现在／过程／结果／建议／应期」五段回答你。</p>
 <form id="mh-form">
 <label>起卦方式<select id="mh-mode"><option value="time">时间起卦</option><option value="num">数字起卦</option></select></label>
 <span id="mh-times"><label>日期<input id="my" type="number"><input id="mm" type="number" style="width:56px"><input id="md" type="number" style="width:56px"></label><label>时<input id="mht" type="time" value="12:00"></label></span>
@@ -91,19 +114,36 @@ label select{min-width:96px}
 <div id="mh-out"></div>
 </section>
 <section id="pane-xlr" class="pane">
+<p class="intro">小六壬干什么用：小事速断——人来不来、事成不成、物丢哪边。按一下即得六宫之一，一句话给答案。</p>
 <form onsubmit="return false"><button id="xlr-btn" class="go">以此刻起课</button></form>
 <div id="xlr-out"></div>
 </section>
 <section id="pane-ly" class="pane">
+<p class="intro">六爻干什么用：问一件具体的事（求财／事业／文书／对方心意）。掷六次铜钱，卦会为这件事立一个「主角」（用神），先生看它的旺衰与动静，告诉你结论、应期与忌讳。</p>
 <form onsubmit="return false"><button id="ly-toss-btn" class="go">掷 六 爻</button>
 <label>所问<select id="ly-cat"><option>自身</option><option>求财</option><option>事业</option><option>文书</option><option>子女</option><option>对方</option></select></label>
 <button id="ly-go" class="go" disabled>装 卦 断 事</button></form>
 <div id="ly-toss" class="ly-toss"></div>
 <div id="ly-out"></div>
 </section><section id="pane-zj" class="pane">
+<p class="intro">择吉干什么用：嫁娶、开业、搬家、签约挑日子。页面给出当日的建除、值宿、冲肖、煞方与宜忌，并附总评。</p>
 <form onsubmit="return false"><label>择日<input id="zj-date" type="date" value="2026-12-11"></label><button id="zj-btn" class="go">查 历</button></form>
 <div id="zj-out"></div>
 </section>
+
+<section id="pane-cg" class="pane">
+<p class="intro">称骨算命是什么：民俗的一生总览——把年、月、日、时各折成「骨重」相加查歌诀。歌诀说话直，白话注解帮你读懂七分；它不做细断，只看一生梗概。</p>
+<form id="cg-form">
+<label>年<input id="cgy" type="number" value="1995" style="width:86px"></label>
+<label>月<input id="cgm" type="number" value="8" min="1" max="12" style="width:64px"></label>
+<label>日<input id="cgd" type="number" value="15" min="1" max="31" style="width:64px"></label>
+<label>时<input id="cgt" type="time" value="12:00"></label>
+<label>性别<select id="cgg"><option>男</option><option>女</option></select></label>
+<button class="go">称 骨</button>
+</form>
+<div id="cg-out"></div>
+</section>
+
 <p class="note">本阁所断仅供文化研究与娱乐参考；病问医、讼问法、财问审慎，勿以卦代决。</p>
 </main>
 <script src="js/cities.js"></script>
@@ -112,6 +152,7 @@ label select{min-width:96px}
 <script src="js/meihua.js"></script>
 <script src="js/liuyao.js"></script>
 <script src="js/zeji.js"></script>
+<script src="js/chenggu.js"></script>
 <script src="js/app.js"></script>
 <script src="js/ui.js"></script>
 </body>

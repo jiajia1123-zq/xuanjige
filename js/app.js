@@ -26,8 +26,14 @@ function duanyu(b,gender){ const g=gods(b); const xy=xiyong(b); const wc=wuxingC
   wealth.push(xy.strong? '你身强能担财：钱来了接得住，宜「以财养财」——置业、定投这类把活钱变死钱的动作，最护你的财。':'你身弱财多反累：先把自己养强（学习、证书、靠山），财再大也接得住；现阶段忌加杠杆、忌担保。');
   wealth.push('你的财在「'+KE[dmWX]+'」这一行：'+WXCAREER[KE[dmWX]]+'里求财，比在别处省力；求财方位'+WXDIR[KE[dmWX]]+'、色'+WXCOLOR[KE[dmWX]]+'。');
   wealth.push(caiN>=2? '命中财星多现：进财的门路不止一条，但也要防「东投西投」，主线只留一条。':'命中财星专一：你的财是「深耕型」，一个行业吃透，比追风口赚得多。');
+  const combos=gejuCombos(g);
+  if(combos[0]) career.push(combos[0]);
+  if(combos[1]) wealth.push(combos[1]);
+  const sit=sittingClause(b); if(sit) love.push(sit);
+  const cs=csClause(b); if(cs) health.push(cs);
+  kongClause(b,b.kong||kongwang(b.dGZ)).forEach(k=>health.push(k));
   const summary='日主'+dm+'（'+dmWX+'），生在'+b.mGZ[1]+'月，'+(xy.strong?'身强':'身弱')+'，'+geju(b)+'。喜'+xy.xi.join('、')+'，忌'+xy.ji.join('、')+'。';
-  return {main, career, love, health, wealth, xy, wc, personality: RIZHU[dm]+' '+(xy.strong?'身强之人外放，先学收。':'身弱之人内收，先学借。'), summary}; }
+  return {main, career, love, health, wealth, xy, wc, combos, personality: RIZHU[dm]+' '+(xy.strong?'身强之人外放，先学收。':'身弱之人内收，先学借。'), summary}; }
 function relations(b){ const zs=[['年',b.yGZ[1]],['月',b.mGZ[1]],['日',b.dGZ[1]],['时',b.hGZ[1]]]; const out=[];
   for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){ const a=zs[i],c=zs[j];
     if(CHONGP.some(p=>(p[0]===a[1]&&p[1]===c[1])||(p[1]===a[1]&&p[0]===c[1]))) out.push(a[1]+c[1]+' 相冲（'+a[0]+c[0]+'两柱）：这两处人事易变动、奔波，逢冲之年月更明显');
@@ -76,3 +82,50 @@ const LIUHE={子:'丑',丑:'子',寅:'亥',亥:'寅',卯:'戌',戌:'卯',辰:'�
 const SANHE=[['申','子','辰','水'],['亥','卯','未','木'],['寅','午','戌','火'],['巳','酉','丑','金']];
 const SANHUI=[['寅','卯','辰','木'],['巳','午','未','火'],['申','酉','戌','金'],['亥','子','丑','水']];
 const LIUHAI={子:'未',未:'子',丑:'午',午:'丑',寅:'巳',巳:'寅',卯:'辰',辰:'卯',申:'亥',亥:'申',酉:'戌',戌:'酉'};
+
+/* v4 差异化断语：格局组合 / 坐支 / 空亡 / 长生 / 流年 */
+function gejuCombos(g){ const has=x=>g.includes(x), cnt=x=>g.filter(v=>v===x).length; const out=[];
+  if(has('伤官')&&has('正印')) out.push('伤官佩印：才华配得上分寸，锋利而不失稳，是技术转管理、名家立说的配置。');
+  if(has('七杀')&&(has('正印')||has('偏印'))) out.push('杀印相生：压力能化成权柄——环境越硬，你升得越快，宜去难处立功。');
+  if(has('食神')&&(has('正财')||has('偏财'))) out.push('食神生财：靠手艺与口碑变现，输出越多财越厚，忌懒忌闲。');
+  if(has('伤官')&&(has('正财')||has('偏财'))) out.push('伤官生财：胆子与点子都能换钱，宜新兴行业与自由执业，忌守旧衙门。');
+  if(has('正财')&&has('正官')&&(has('正印')||has('偏印'))) out.push('财官印三全：三足鼎立之象，能担大任亦能守大财，中年后格局自开。');
+  if(has('正官')&&has('七杀')) out.push('官杀混杂：事业线有两个声音，宜一主一辅，双线并进反乱阵脚。');
+  if(has('食神')&&has('伤官')) out.push('食伤混杂：才华多而焦点散，一生以一门技艺成名最稳。');
+  if(cnt('正印')+cnt('偏印')>=2) out.push('印星重叠：想得多做得少，执行力是你的解药；证书虽好，勿囤而无用。');
+  if(cnt('比肩')+cnt('劫财')>=2) out.push('比劫成群：朋友多而财薄，财宜藏不宜露，合伙必先明账。');
+  if(cnt('正财')+cnt('偏财')>=2) out.push('财星多现：进财门路多但身易累，学会做减法，主线只留一条。');
+  return out; }
+function sittingClause(b){ const g=tenGod(b.dGZ[0],CANG[b.dGZ[1]][0]);
+  return {正财:'日坐正财：配偶是你的财库，婚后运 steadier 稳步上台阶。',偏财:'日坐偏财：对伴侣大方、感情带侠气，财来财去为情花。',正官:'日坐正官：家里家外有规矩，配偶 principled 有原则、能管住你也撑住你。',七杀:'日坐七杀：另一半脾气硬或感情起伏大，早年磨合、晚年醇厚。',食神:'日坐食神：配偶温和会生活，家是你充电的地方。',伤官:'日坐伤官：对伴侣要求高、嘴上不饶人，留三分面子给对方，婚姻稳一半。',正印:'日坐正印：配偶如家人般包容扶持，先婚后恋亦能长久。',偏印:'日坐偏印：配偶清冷有专长，精神独立、给你空间。',比肩:'日坐比肩：夫妻如朋友战友，平等是你们最大的黏合剂。',劫财:'日坐劫财：配偶性急花钱快，家财需一人守闸门。'}[g]||''; }
+function kongClause(b,kw){ const out=[]; const pos=[['年',b.yGZ[1],'祖缘薄、离祖成家反易发，故乡之外有你的天。'],['月',b.mGZ[1],'与父母兄弟缘薄或平台多变，靠山要自己垒。'],['时',b.hGZ[1],'子女缘或晚年计划宜早安排：养老、爱好、积蓄三件事提前做。']];
+  pos.forEach(p=>{ if(kw.includes(p[1])) out.push(p[0]+'柱落空亡：'+p[2]); }); return out; }
+function csClause(b){ const cs=changsheng(b.dGZ[0],b.dGZ[1]);
+  if(cs==='临官'||cs==='帝旺') return '日主坐'+cs+'：自尊心与执行力都强，成也刚、败也刚，学一句「让我想想」能避大半祸。';
+  if(cs==='长生') return '日主坐长生：生机旺、恢复力好，跌倒爬起来比人快，一生贵在一个「韧」字。';
+  if(cs==='墓'||cs==='绝') return '日主坐'+cs+'：性格内敛藏得住事，大器偏晚成，早年先把根基与信用攒足。';
+  if(cs==='死'||cs==='病') return '日主坐'+cs+'：体质或情绪易耗，节奏比强度重要，细水长流是你的人生策略。';
+  return ''; }
+function yearReading(b,birth,y){ const dm=b.dGZ[0]; const gz=yearGZ(y); const god=tenGod(dm,gz[0]);
+  const stemWX=WX[GAN.indexOf(gz[0])], brWX=ZX[gz[1]];
+  const xy=xiyong(b); const tag= (xy.xi.includes(stemWX)||xy.xi.includes(brWX))? '顺' : (xy.ji.includes(stemWX)||xy.ji.includes(brWX))? '磨' : '平';
+  const GODS={比肩:'同辈、竞争与合作并现：合伙宜明账，求职宜靠口碑',劫财:'破耗之年：忌借贷担保，朋友开口借钱先想三天的',食神:'产出之年：作品、口才、考运皆旺，宜展示宜投稿',伤官:'思变之年：想换跑道想破规则，先改作品别先辞工作',正财:'正财之年：薪资、回款、置产皆宜，钱从正道来',偏财:'偏财之年：副业、投资、人情往来带财，见好就收',正官:'名分之年：升职、考试、挂牌、签约，压力与台阶同来',七杀:'高压之年：任务重、对手强，扛过去就是一级台阶',正印:'贵人之年：长辈、师长、证书、房产皆利你',偏印:'偏门之年：宜深挖冷门技能，忌多想少做'};
+  let s=(GODS[god]||'平稳之年：守成即可')+ '。';
+  const db=b.dGZ[1];
+  if(gz[1]===db) s+='流年与日支同字：伏吟之象，心事重、旧事翻回，宜静不宜动。';
+  else if(CHONGP.some(p=>(p[0]===gz[1]&&p[1]===db)||(p[1]===gz[1]&&p[0]===db))) s+='冲你日支（夫妻宫/自身宫）：住所、岗位、关系易有变动，主动求变优于被动挨变。';
+  else if(LIUHE[gz[1]]===db) s+='合你日支：牵绊之年，签约、婚议、合作易成。';
+  const th=taohua(b); if(th.zhi===gz[1]) s+=' 桃花入流年：人缘感情旺，未婚者宜主动。';
+  if(YIMA_DB(b)===gz[1]) s+=' 驿马入流年：多走动搬迁出差，财在动中求。';
+  return {y, gz:gz, god, tag, s}; }
+function YIMA_DB(b){ return {申:'寅',子:'寅',辰:'寅',寅:'申',午:'申',戌:'申',巳:'亥',酉:'亥',丑:'亥',亥:'巳',卯:'巳',未:'巳'}[b.dGZ[1]]; }
+function topicReading(b,gender,topic,du){ const dm=b.dGZ[0];
+  if(topic==='total') return {title:'总纲', paras:[du.summary, du.personality].concat(du.combos.slice(0,2))};
+  if(topic==='career') return {title:'事业', paras:du.career};
+  if(topic==='love') return {title:'婚姻感情', paras:du.love};
+  if(topic==='wealth') return {title:'财运', paras:du.wealth};
+  if(topic==='health') return {title:'健康', paras:du.health};
+  const now=new Date().getFullYear();
+  const n={'y1':1,'y3':3,'y5':5,'y10':10}[topic];
+  const ys=[]; for(let k=0;k<n;k++) ys.push(yearReading(b, null, now+k));
+  return {title:(n===1?'今年':'近'+n+'年')+'流年', paras: ys.map(r=>'【'+r.y+' '+r.gz+' · '+r.tag+'】'+r.s) }; }
